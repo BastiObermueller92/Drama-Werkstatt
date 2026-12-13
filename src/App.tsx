@@ -34,12 +34,14 @@ function shuffle<T>(items: readonly T[], salt: string): T[] {
 // ───────── Stationen: Aufgaben werden nach Niveau verteilt, damit der Schwierigkeitsgrad
 // von Station zu Station steigt: Gemeinsam (Stufe 1) → Üben (1–2) → Challenge (2–3) → Transfer (3).
 // Innerhalb einer Station bleibt die Reihenfolge der Datei erhalten (erst gemeinsame, dann Übungsaufgaben).
-export function stations(c: Chapter) {
-  const pool = [...c.guided, ...c.practice, ...c.challenge];
+export type Track = "basis" | "experte";
+export function stations(c: Chapter, track: Track = "basis") {
+  const fit = (t: Task) => !t.track || t.track === track;
+  const pool = [...c.guided, ...c.practice, ...c.challenge].filter(fit);
   const l1 = pool.filter(t => t.level === 1), l2 = pool.filter(t => t.level === 2), l3 = pool.filter(t => t.level === 3);
-  const together = l1.slice(0, 4);
+  const together = l1.slice(0, 5);
   const l2Practice = Math.min(l2.length, Math.max(Math.ceil(l2.length / 2), 2));
-  return { together, practice: [...l1.slice(4), ...l2.slice(0, l2Practice)], challenge: [...l2.slice(l2Practice), ...l3], transfer: c.transfer };
+  return { together, practice: [...l1.slice(5), ...l2.slice(0, l2Practice)], challenge: [...l2.slice(l2Practice), ...l3], transfer: c.transfer.filter(fit) };
 }
 
 // ───────── Szenentext
@@ -160,7 +162,11 @@ function ChapterView({ chapter, progress, mark, onBack }: { chapter: Chapter; pr
   const n = chapter.number;
   const done = (s: number) => !!progress[stepKey(n, s)];
   const unlocked = (s: number) => s === 0 || done(s - 1);
-  const st = stations(chapter);
+  const trackKey = `dw-track-${n}`;
+  const [track, setTrackState] = useState<Track>(() => { try { return (localStorage.getItem(trackKey) as Track) || "basis"; } catch { return "basis"; } });
+  const setTrack = (t: Track) => { setTrackState(t); try { localStorage.setItem(trackKey, t); } catch { /* ohne Speicher */ } };
+  const st = stations(chapter, track);
+  const aids = chapter.tracks && track === "experte" ? undefined : chapter.writingAids;
   const firstOpen = [0, 1, 2, 3, 4, 5].find(s => !done(s)) ?? 0;
   const [step, setStep] = useState(firstOpen);
   const go = (s: number) => { setStep(s); window.scrollTo({ top: 0, behavior: "smooth" }); };
@@ -172,6 +178,11 @@ function ChapterView({ chapter, progress, mark, onBack }: { chapter: Chapter; pr
       <div><span>Kapitel {n} von {chapters.length}</span><h2>{chapter.title}</h2><p>{chapter.question}</p></div>
       <div className="lyrik-goals"><b>Das lernst du hier</b>{chapter.goals.map(g => <span key={g}>✓ {g}</span>)}</div>
     </header>
+    {chapter.tracks && <div className="dw-tracks" role="group" aria-label="Lernweg wählen">
+      <b>Wähle deinen Weg:</b>
+      <button className={track === "basis" ? "is-active" : ""} aria-pressed={track === "basis"} onClick={() => setTrack("basis")}><strong>Basis-Weg</strong><small>kleinschrittig, mit Raster und Formulierungshilfen</small></button>
+      <button className={track === "experte" ? "is-active" : ""} aria-pressed={track === "experte"} onClick={() => setTrack("experte")}><strong>Experten-Weg</strong><small>weniger Hilfen, offenere Abitur-Aufgaben</small></button>
+    </div>}
     <nav className="lyrik-lesson-steps" aria-label="Stationen">
       {stepNames.map((name, i) => <button key={name} className={i === step ? "is-active" : ""} disabled={!unlocked(i)} onClick={() => go(i)}>{done(i) ? "✓" : i === step ? "●" : "○"} {name}</button>)}
     </nav>
@@ -189,12 +200,12 @@ function ChapterView({ chapter, progress, mark, onBack }: { chapter: Chapter; pr
       <div className="dw-actions"><button className="archive-button archive-button--primary" onClick={() => { finish(1); go(2); }}>Weiter zur gemeinsamen Analyse</button></div>
     </>}
 
-    {step === 2 && <TaskSequence key="g" tasks={st.together} aids={chapter.writingAids} purpose="Gemeinsam · Stufe 1: Schritt für Schritt an der Szene beobachten und erkennen." onComplete={() => { finish(2); go(3); }} />}
-    {step === 3 && <TaskSequence key="p" tasks={st.practice} aids={chapter.writingAids} purpose="Üben · Stufe 1–2: einzelne Werkzeuge sicher anwenden und erste Zusammenhänge analysieren." onComplete={() => { finish(3); go(4); }} />}
-    {step === 4 && <TaskSequence key="c" tasks={st.challenge} aids={chapter.writingAids} purpose="Challenge · Stufe 2–3: Beobachtungen gewichten, verknüpfen und selbst formulieren." onComplete={() => { finish(4); go(5); }} />}
+    {step === 2 && <TaskSequence key={`g-${track}`} tasks={st.together} aids={aids} purpose="Gemeinsam · Stufe 1: Schritt für Schritt an der Szene beobachten und erkennen." onComplete={() => { finish(2); go(3); }} />}
+    {step === 3 && <TaskSequence key={`p-${track}`} tasks={st.practice} aids={aids} purpose="Üben · Stufe 1–2: einzelne Werkzeuge sicher anwenden und erste Zusammenhänge analysieren." onComplete={() => { finish(3); go(4); }} />}
+    {step === 4 && <TaskSequence key={`c-${track}`} tasks={st.challenge} aids={aids} purpose="Challenge · Stufe 2–3: Beobachtungen gewichten, verknüpfen und selbst formulieren." onComplete={() => { finish(4); go(5); }} />}
     {step === 5 && (done(5)
       ? <article className="archive-card lyrik-lesson"><h3>Kapitel abgeschlossen ✓</h3><p>Du kannst jede Station erneut öffnen und wiederholen.</p><button className="archive-button archive-button--primary" onClick={onBack}>Zurück zum Lernpfad</button></article>
-      : <TaskSequence key="t" tasks={st.transfer} aids={chapter.writingAids} purpose="Transfer · Stufe 3: das Gelernte selbstständig in einem eigenen Text anwenden." onComplete={() => finish(5)} />)}
+      : <TaskSequence key={`t-${track}`} tasks={st.transfer} aids={aids} purpose="Transfer · Stufe 3: das Gelernte selbstständig in einem eigenen Text anwenden." onComplete={() => finish(5)} />)}
   </section>;
 }
 

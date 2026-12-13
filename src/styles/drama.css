@@ -41,3 +41,9 @@
 .dw-hint{padding:.6rem .9rem;border-radius:.5rem;background:#fff9e8;border:1px solid var(--archive-gold-light);font-size:.95rem}
 .lyrik-solution p{white-space:pre-line}
 .dw-input{width:100%;max-width:28rem;min-height:2.75rem;padding:.55rem .8rem;border:1px solid #b9c4d1;border-radius:.55rem;font:inherit;font-weight:400}.dw-input--short{max-width:8rem}
+.dw-tracks{display:grid;grid-template-columns:auto 1fr 1fr;gap:.6rem;align-items:stretch;margin:0 0 1rem}
+.dw-tracks>b{align-self:center}
+.dw-tracks button{display:grid;gap:.2rem;padding:.75rem 1rem;border:1px solid #cfd8e2;border-radius:.65rem;background:#fff;color:#16263a;text-align:left;cursor:pointer}
+.dw-tracks button small{color:var(--archive-muted)}
+.dw-tracks button.is-active{border-color:#7b3a33;box-shadow:inset 4px 0 0 #7b3a33;background:#fffaf0}
+@media(max-width:48rem){.dw-tracks{grid-template-columns:1fr}}
