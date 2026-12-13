@@ -39,3 +39,4 @@
 @media(max-width:48rem){.dw-card-grid,.dw-aids{grid-template-columns:1fr}.dw-sorting label{grid-template-columns:1fr}.lyrik-lesson-steps{grid-template-columns:repeat(3,1fr)}}
 .lyrik-goals span{color:#16263a;font-size:.95rem;font-weight:400;letter-spacing:0;text-transform:none}
 .dw-hint{padding:.6rem .9rem;border-radius:.5rem;background:#fff9e8;border:1px solid var(--archive-gold-light);font-size:.95rem}
+.lyrik-solution p{white-space:pre-line}
