@@ -163,10 +163,16 @@ function ChapterView({ chapter, progress, mark, onBack }: { chapter: Chapter; pr
   const done = (s: number) => !!progress[stepKey(n, s)];
   const unlocked = (s: number) => s === 0 || done(s - 1);
   const trackKey = `dw-track-${n}`;
-  const [track, setTrackState] = useState<Track>(() => { try { return (localStorage.getItem(trackKey) as Track) || "basis"; } catch { return "basis"; } });
-  const setTrack = (t: Track) => { setTrackState(t); try { localStorage.setItem(trackKey, t); } catch { /* ohne Speicher */ } };
+  const [chosen, setChosen] = useState<Track | null>(() => { try { return localStorage.getItem(trackKey) as Track | null; } catch { return null; } });
+  const track: Track = chosen ?? "basis";
+  const setTrack = (t: Track) => { setChosen(t); try { localStorage.setItem(trackKey, t); } catch { /* ohne Speicher */ } };
   const st = stations(chapter, track);
-  const aids = chapter.tracks && track === "experte" ? undefined : chapter.writingAids;
+  const aids = track === "experte" ? undefined : chapter.writingAids;
+  const trackPicker = <div className="dw-tracks" role="group" aria-label="Lernweg wählen">
+    <b>{chosen ? "Dein Weg:" : "Wähle deinen Weg:"}</b>
+    <button className={chosen === "basis" ? "is-active" : ""} aria-pressed={chosen === "basis"} onClick={() => setTrack("basis")}><strong>Basis-Weg</strong><small>kleinschrittig, mit Zwischenschritten und Formulierungshilfen</small></button>
+    <button className={chosen === "experte" ? "is-active" : ""} aria-pressed={chosen === "experte"} onClick={() => setTrack("experte")}><strong>Experten-Weg</strong><small>weniger Hilfen, offenere und umfangreichere Aufgaben</small></button>
+  </div>;
   const firstOpen = [0, 1, 2, 3, 4, 5].find(s => !done(s)) ?? 0;
   const [step, setStep] = useState(firstOpen);
   const go = (s: number) => { setStep(s); window.scrollTo({ top: 0, behavior: "smooth" }); };
@@ -178,21 +184,19 @@ function ChapterView({ chapter, progress, mark, onBack }: { chapter: Chapter; pr
       <div><span>Kapitel {n} von {chapters.length}</span><h2>{chapter.title}</h2><p>{chapter.question}</p></div>
       <div className="lyrik-goals"><b>Das lernst du hier</b>{chapter.goals.map(g => <span key={g}>✓ {g}</span>)}</div>
     </header>
-    {chapter.tracks && <div className="dw-tracks" role="group" aria-label="Lernweg wählen">
-      <b>Wähle deinen Weg:</b>
-      <button className={track === "basis" ? "is-active" : ""} aria-pressed={track === "basis"} onClick={() => setTrack("basis")}><strong>Basis-Weg</strong><small>kleinschrittig, mit Raster und Formulierungshilfen</small></button>
-      <button className={track === "experte" ? "is-active" : ""} aria-pressed={track === "experte"} onClick={() => setTrack("experte")}><strong>Experten-Weg</strong><small>weniger Hilfen, offenere Abitur-Aufgaben</small></button>
-    </div>}
+    {step !== 0 && trackPicker}
     <nav className="lyrik-lesson-steps" aria-label="Stationen">
       {stepNames.map((name, i) => <button key={name} className={i === step ? "is-active" : ""} disabled={!unlocked(i)} onClick={() => go(i)}>{done(i) ? "✓" : i === step ? "●" : "○"} {name}</button>)}
     </nav>
 
     {step === 0 && <article className="archive-card lyrik-lesson">
+      {trackPicker}
+      {!chosen && <p className="dw-hint">Wähle zuerst, ob du dieses Kapitel im Basis-Weg oder im Experten-Weg bearbeiten möchtest. Du kannst den Weg später wechseln.</p>}
       <h3>{chapter.question}</h3>
       <Excerpt from={chapter.intro.verses[0]} to={chapter.intro.verses[1]} />
       <p className="dw-impulse">{chapter.intro.impulse}</p>
       <label className="lyrik-free">Deine Notizen (werden nicht gespeichert)<textarea rows={4} /></label>
-      <button className="archive-button archive-button--primary" onClick={() => { finish(0); go(1); }}>Weiter zum Wissen</button>
+      <button className="archive-button archive-button--primary" disabled={!chosen} onClick={() => { finish(0); go(1); }}>Weiter zum Wissen</button>
     </article>}
 
     {step === 1 && <>
