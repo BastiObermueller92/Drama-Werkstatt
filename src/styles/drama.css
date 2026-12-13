@@ -1,0 +1,41 @@
+/* Ergänzungen für die Dramenwerkstatt (aufbauend auf Archiv- und Lyrik-Stilen) */
+.archive-shell__content{display:block}
+.lyrik-workshop h2{font:500 clamp(1.8rem,3.5vw,2.6rem)/1.15 Georgia,serif;color:var(--archive-night)}
+.lyrik-chapter-list button{cursor:pointer}
+.lyrik-chapter-list button:hover{border-color:var(--archive-gold)}
+.lyrik-lesson-steps button{cursor:pointer}
+.lyrik-lesson-steps button:disabled{opacity:.45;cursor:not-allowed}
+.dw-excerpt{margin:1rem 0;padding:1rem 1.2rem;border-radius:.6rem;background:#f7f4ea;border-left:4px solid var(--archive-gold);font:1.02rem/1.65 Georgia,serif;max-height:32rem;overflow:auto}
+.dw-line{display:grid;grid-template-columns:2.4rem 1fr;gap:.6rem}
+.dw-ln{color:#8a6417;font:700 .78rem/1.9 "Segoe UI",Arial,sans-serif;text-align:right;user-select:none}
+.dw-excerpt-wrap{margin:.5rem 0}
+.dw-link{border:0;background:none;padding:.2rem 0;color:#8a6417;font-weight:700;text-decoration:underline;cursor:pointer}
+.dw-task h3{margin:.8rem 0}
+.dw-actions{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1rem}
+.dw-sorting{display:grid;gap:.6rem;margin:1rem 0}
+.dw-sorting label{display:grid;grid-template-columns:1fr minmax(11rem,16rem);gap:.4rem .8rem;align-items:center;padding:.75rem 1rem;border:1px solid #b9c4d1;border-radius:.6rem;background:#fff}
+.dw-sorting label.is-correct{border-color:#27815b;background:#eaf8f1}
+.dw-sorting label.is-wrong{border-color:#b54444;background:#fff0f0}
+.dw-sorting select{min-height:2.75rem;padding:.4rem .6rem;border:1px solid #b8c3d0;border-radius:.5rem;background:#fff;color:var(--archive-night);font:inherit}
+.dw-sorting small{grid-column:1/-1;color:#8a3f3f;font-weight:700}
+.dw-help{margin:.5rem 0 1rem;padding:.6rem 1rem;border:1px dashed var(--archive-gold-light);border-radius:.6rem;background:#fffdf6}
+.dw-help ul{margin:.4rem 0 0;padding-left:1.2rem}
+.dw-muted{color:var(--archive-muted);font-size:.9rem}
+.dw-impulse{padding:.8rem 1rem;border-left:3px solid var(--archive-night);background:#f4f6f8;font-weight:600}
+.dw-card-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin:1rem 0}
+.dw-flashcard{display:flex;flex-direction:column;gap:.3rem;background:linear-gradient(145deg,#fff,#f7f4ea)}
+.dw-flashcard h3{margin:0 0 .4rem;font:500 1.45rem/1.25 Georgia,serif}
+.dw-flashcard p{margin:.25rem 0}
+.dw-flashcard .archive-button{margin-top:auto;align-self:flex-start}
+.dw-assignment{margin:1rem 0;border-left:4px solid #7b3a33}
+.dw-context{margin:1rem 0}
+.dw-group{margin:1.6rem 0 .4rem;font:500 1.3rem Georgia,serif}
+.dw-search{width:100%;max-width:34rem;min-height:2.75rem;padding:.55rem .8rem;border:1px solid #b8c3d0;border-radius:.55rem;font:inherit}
+.dw-aids{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem}
+.dw-aids ul,.dw-outline{padding-left:1.2rem;line-height:1.6}
+.dw-outline>li{margin:.4rem 0}
+.dw-reset{margin-top:2rem;padding-top:1rem;border-top:1px solid #d9e0e8}
+@media(max-width:64rem){.dw-card-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:48rem){.dw-card-grid,.dw-aids{grid-template-columns:1fr}.dw-sorting label{grid-template-columns:1fr}.lyrik-lesson-steps{grid-template-columns:repeat(3,1fr)}}
+.lyrik-goals span{color:#16263a;font-size:.95rem;font-weight:400;letter-spacing:0;text-transform:none}
+.dw-hint{padding:.6rem .9rem;border-radius:.5rem;background:#fff9e8;border:1px solid var(--archive-gold-light);font-size:.95rem}
