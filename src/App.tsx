@@ -60,9 +60,13 @@ function TaskView({ task, aids, onDone, last, position, total }: { task: Task; a
   const [showExcerpt, setShowExcerpt] = useState(true);
   const options = useMemo(() => shuffle(task.options ?? [], task.id), [task]);
   const correctIds = task.correct ?? [];
-  const isFree = task.kind === "free", isSort = task.kind === "sorting";
-  const ready = isFree ? text.trim().length > 0 : isSort ? Object.keys(sorted).length === (task.options?.length ?? 0) : selected.length === (task.kind === "multi" ? correctIds.length : 1);
-  const correct = isSort ? (task.options ?? []).every(x => sorted[x.id] === task.assignments?.[x.id]) : !isFree && correctIds.length === selected.length && correctIds.every(id => selected.includes(id));
+  const isFree = task.kind === "free", isSort = task.kind === "sorting", isShort = task.kind === "short", isVerse = task.kind === "verse";
+  const ready = isFree || isShort || isVerse ? text.trim().length > 0 : isSort ? Object.keys(sorted).length === (task.options?.length ?? 0) : selected.length >= 1;
+  const norm = (x: string) => x.toLowerCase().replace(/[^a-zäöüß ]/g, "").replace(/\s+/g, " ").trim();
+  const verseNo = parseInt(text, 10);
+  const correct = isShort ? (task.accepted ?? []).some(a => norm(text) === norm(a) || norm(text).split(" ").includes(norm(a)))
+    : isVerse ? !!task.range && verseNo >= task.range[0] && verseNo <= task.range[1]
+    : isSort ? (task.options ?? []).every(x => sorted[x.id] === task.assignments?.[x.id]) : !isFree && correctIds.length === selected.length && correctIds.every(id => selected.includes(id));
   const toggle = (id: string) => setSelected(old => task.kind === "multi" ? (old.includes(id) ? old.filter(x => x !== id) : [...old, id]) : [id]);
 
   return <article className="archive-card lyrik-task dw-task">
@@ -73,7 +77,9 @@ function TaskView({ task, aids, onDone, last, position, total }: { task: Task; a
     </div>}
     <h3>{task.prompt}</h3>
     {task.hint && <p className="dw-hint">Tipp: {task.hint}</p>}
-    {task.kind === "multi" && <p className="lyrik-instruction">Wähle {correctIds.length} Antworten. {selected.length} von {correctIds.length} gewählt.</p>}
+    {task.kind === "multi" && <p className="lyrik-instruction">Mehrere Antworten können richtig sein. {selected.length} gewählt.</p>}
+    {isShort && <label className="lyrik-free">Fachbegriff<input className="dw-input" disabled={checked} value={text} onChange={e => setText(e.target.value)} onKeyDown={e => { if (e.key === "Enter" && text.trim()) setChecked(true); }} /></label>}
+    {isVerse && <label className="lyrik-free">Vers<input className="dw-input dw-input--short" type="number" min={1} max={74} disabled={checked} value={text} onChange={e => setText(e.target.value)} onKeyDown={e => { if (e.key === "Enter" && text.trim()) setChecked(true); }} /></label>}
 
     {isFree && <>
       <label className="lyrik-free">Dein Text<textarea rows={8} value={text} onChange={e => setText(e.target.value)} /></label>
@@ -107,6 +113,8 @@ function TaskView({ task, aids, onDone, last, position, total }: { task: Task; a
 
     {checked && <div className={`lyrik-feedback ${isFree || correct ? "is-correct" : "is-wrong"}`} role="status">
       <b>{isFree ? "Vergleiche deinen Text mit den Kriterien." : correct ? "✓ Richtig." : "Noch nicht ganz."}</b>
+      {isShort && !correct && <p>Mögliche Fachbegriffe: {task.accepted?.slice(0, 3).join(", ")}</p>}
+      {isVerse && !correct && task.range && <p>Gesucht war V. {task.range[0] === task.range[1] ? task.range[0] : `${task.range[0]} f.`}</p>}
       <p>{task.feedback}</p>
     </div>}
 

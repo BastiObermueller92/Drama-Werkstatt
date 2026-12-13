@@ -40,3 +40,4 @@
 .lyrik-goals span{color:#16263a;font-size:.95rem;font-weight:400;letter-spacing:0;text-transform:none}
 .dw-hint{padding:.6rem .9rem;border-radius:.5rem;background:#fff9e8;border:1px solid var(--archive-gold-light);font-size:.95rem}
 .lyrik-solution p{white-space:pre-line}
+.dw-input{width:100%;max-width:28rem;min-height:2.75rem;padding:.55rem .8rem;border:1px solid #b9c4d1;border-radius:.55rem;font:inherit;font-weight:400}.dw-input--short{max-width:8rem}
